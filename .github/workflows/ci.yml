@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check src/ tests/
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: vocabbot_test
+          POSTGRES_USER: vocabbot
+          POSTGRES_PASSWORD: testpassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      BOT_TOKEN: test_token
+      OPENROUTER_API_KEY: test_key
+      LLM_MODEL: qwen/qwen-2.5-7b-instruct:free
+      DATABASE_URL: postgresql+asyncpg://vocabbot:testpassword@localhost:5432/vocabbot_test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest pytest-asyncio
+      - name: Apply Flyway migrations
+        uses: docker://flyway/flyway:10
+        with:
+          args: >
+            -url=jdbc:postgresql://localhost:5432/vocabbot_test
+            -user=vocabbot
+            -password=testpassword
+            -locations=filesystem:db/migration
+            -baselineOnMigrate=true
+            migrate
+      - name: Run tests
+        run: pytest tests/ -v
