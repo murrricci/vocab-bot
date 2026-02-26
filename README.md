@@ -45,10 +45,22 @@ docker compose up -d
 
 ## Документация
 
+Документация проекта находится в папке `docs/`:
+
 - [Архитектура и подробности](docs/architecture.md)
-- [API-спецификация команд бота](api-specifications/bot-commands.md)
-- [Схема базы данных](api-specifications/database-schema.md)
-- [LLM API](api-specifications/llm-api.md)
+- [Команды бота](docs/bot-commands.md)
+- [Схема базы данных](docs/database-schema.md)
+- [LLM API](docs/llm-api.md)
+
+### Backstage (портал документации)
+
+Вместе с сервисом поднимается [Backstage.io](https://backstage.io/) — портал разработчика с удобным отображением документации.
+
+После `docker compose up -d` Backstage доступен по адресу: **http://localhost:7007**
+
+В Backstage можно:
+- Найти компонент **vocab-bot** в каталоге сервисов
+- Открыть вкладку **Docs** и читать всю документацию проекта в удобном веб-интерфейсе (архитектура, команды бота, схема БД, LLM API)
 
 ## Лицензия
 
