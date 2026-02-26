@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: vocab-bot
+  description: Telegram-бот для изучения иностранных слов с ежедневными викторинами
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - python
+    - telegram
+    - bot
+spec:
+  type: service
+  lifecycle: production
+  owner: guest

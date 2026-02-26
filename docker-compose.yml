@@ -42,5 +42,39 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
 
+  backstage-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: backstage
+      POSTGRES_USER: backstage
+      POSTGRES_PASSWORD: backstage
+    volumes:
+      - backstage_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U backstage"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backstage:
+    build:
+      context: ./backstage
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backstage-db:
+        condition: service_healthy
+    ports:
+      - "7007:7007"
+    environment:
+      POSTGRES_HOST: backstage-db
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: backstage
+      POSTGRES_PASSWORD: backstage
+    volumes:
+      - .:/vocab-bot:ro
+
 volumes:
   postgres_data:
+  backstage_pgdata:

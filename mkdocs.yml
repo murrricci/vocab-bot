@@ -1,0 +1,12 @@
+site_name: Vocab Bot
+site_description: Документация Telegram-бота для изучения иностранных слов
+
+plugins:
+  - techdocs-core
+
+nav:
+  - Обзор: index.md
+  - Архитектура: architecture.md
+  - Команды бота: bot-commands.md
+  - Схема БД: database-schema.md
+  - LLM API: llm-api.md
